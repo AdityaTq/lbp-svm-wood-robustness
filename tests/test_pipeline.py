@@ -1,0 +1,69 @@
+"""Smoke test dengan dataset sintetis (tanpa perlu dataset asli).
+Jalankan:  pytest -q   atau   python tests/test_pipeline.py
+"""
+import sys
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from src.data_loader import load_dataset
+from src.degradations import CONDITIONS
+from src.evaluate import run_robustness
+from src.features import extract_lbp_feature
+from src.model import build_model
+
+
+def _make_fake_dataset(root, n_per_class=12, size=200):
+    rng = np.random.default_rng(0)
+    for k, name in enumerate(["jati", "mahoni", "pinus"]):
+        d = Path(root) / name
+        d.mkdir(parents=True)
+        for i in range(n_per_class):
+            # tekstur garis dengan frekuensi berbeda per kelas
+            x = np.arange(size)[None, :].repeat(size, 0)
+            img = 127 + 60 * np.sin(x / (2 + 3 * k)) + rng.normal(0, 8, (size, size))
+            cv2.imwrite(str(d / f"{i}.png"), np.clip(img, 0, 255).astype(np.uint8))
+
+
+def test_feature_shapes():
+    img = (np.random.default_rng(1).random((128, 128)) * 255).astype(np.uint8)
+    assert extract_lbp_feature(img).shape == (10,)
+    assert extract_lbp_feature(img, grid=(4, 4)).shape == (160,)
+    assert extract_lbp_feature(img, scales=[(8, 1), (16, 2)]).shape == (10 + 18,)
+
+
+def test_degradations_keep_shape_and_dtype():
+    img = (np.random.default_rng(2).random((128, 128)) * 255).astype(np.uint8)
+    rng = np.random.default_rng(0)
+    for name, (fn, _) in CONDITIONS.items():
+        out = fn(img, rng)
+        assert out.shape == img.shape and out.dtype == np.uint8, name
+
+
+def test_noise_is_reproducible():
+    img = np.full((64, 64), 100, np.uint8)
+    fn = CONDITIONS["Gaussian Noise 25"][0]
+    a = fn(img, np.random.default_rng(7))
+    b = fn(img, np.random.default_rng(7))
+    assert np.array_equal(a, b)
+
+
+def test_end_to_end(tmp_path=None):
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        _make_fake_dataset(tmp)
+        X_tr, X_te, y_tr, y_te = load_dataset(tmp, (128, 128), seed=42)
+        from src.features import extract_features
+        model = build_model().fit(extract_features(X_tr), y_tr)
+        summary, _ = run_robustness(model, X_te, y_te, n_noise_runs=2)
+        assert len(summary) == len(CONDITIONS)
+        assert summary.loc[summary["Kondisi"] == "Original", "Penurunan Accuracy"].iloc[0] == 0
+
+
+if __name__ == "__main__":
+    test_feature_shapes(); test_degradations_keep_shape_and_dtype()
+    test_noise_is_reproducible(); test_end_to_end()
+    print("Semua test lulus.")
