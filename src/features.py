@@ -5,6 +5,7 @@ Mendukung:
 - histogram per sel grid         -> mempertahankan informasi spasial
 - multi-scale (beberapa pasang P,R)
 """
+import cv2
 import numpy as np
 from skimage.feature import local_binary_pattern
 
@@ -19,8 +20,13 @@ def _hist(codes, n_bins):
     return hist / (hist.sum() + 1e-7)
 
 
-def extract_lbp_feature(gray, scales=((8, 1),), grid=(1, 1), method="uniform"):
-    """Hitung vektor fitur LBP dari satu citra grayscale uint8."""
+def extract_lbp_feature(gray, scales=((8, 1),), grid=(1, 1), method="uniform", presmooth=0.0):
+    """Hitung vektor fitur LBP dari satu citra grayscale uint8.
+
+    presmooth: sigma Gaussian blur yang diterapkan SEBELUM LBP (0 = nonaktif).
+    """
+    if presmooth and presmooth > 0:
+        gray = cv2.GaussianBlur(gray, (0, 0), sigmaX=presmooth)
     rows, cols = grid
     h, w = gray.shape
     parts = []
@@ -35,5 +41,5 @@ def extract_lbp_feature(gray, scales=((8, 1),), grid=(1, 1), method="uniform"):
     return np.concatenate(parts)
 
 
-def extract_features(images, scales=((8, 1),), grid=(1, 1), method="uniform"):
-    return np.array([extract_lbp_feature(img, scales, grid, method) for img in images])
+def extract_features(images, scales=((8, 1),), grid=(1, 1), method="uniform", presmooth=0.0):
+    return np.array([extract_lbp_feature(img, scales, grid, method, presmooth) for img in images])

@@ -35,6 +35,18 @@ def test_feature_shapes():
     assert extract_lbp_feature(img, scales=[(8, 1), (16, 2)]).shape == (10 + 18,)
 
 
+def test_presmooth_and_augment():
+    from src.degradations import random_degradation
+    from src.training import build_train_features
+    imgs = [(np.random.default_rng(i).random((128, 128)) * 255).astype(np.uint8) for i in range(5)]
+    labels = ["a", "b", "a", "b", "a"]
+    f0, y0 = build_train_features(imgs, labels, [(8, 1)], (1, 1), "uniform")
+    f1, y1 = build_train_features(imgs, labels, [(8, 1)], (1, 1), "uniform", presmooth=1.0, augment=True, n_aug=2)
+    assert f0.shape == (5, 10) and f1.shape == (15, 10) and len(y1) == 15
+    out = random_degradation(imgs[0], np.random.default_rng(0))
+    assert out.shape == imgs[0].shape and out.dtype == np.uint8
+
+
 def test_degradations_keep_shape_and_dtype():
     img = (np.random.default_rng(2).random((128, 128)) * 255).astype(np.uint8)
     rng = np.random.default_rng(0)
@@ -64,6 +76,6 @@ def test_end_to_end(tmp_path=None):
 
 
 if __name__ == "__main__":
-    test_feature_shapes(); test_degradations_keep_shape_and_dtype()
+    test_feature_shapes(); test_presmooth_and_augment(); test_degradations_keep_shape_and_dtype()
     test_noise_is_reproducible(); test_end_to_end()
     print("Semua test lulus.")

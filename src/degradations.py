@@ -35,6 +35,19 @@ def reduce_resolution(image, new_size):
     return cv2.resize(small, (w, h), interpolation=cv2.INTER_LINEAR)
 
 
+def random_degradation(image, rng):
+    """Pilih SATU gangguan acak (untuk augmentasi data latih)."""
+    kind = int(rng.integers(0, 4))
+    if kind == 0:
+        return gaussian_blur_sigma(image, rng.uniform(0.3, 1.5))
+    if kind == 1:
+        return gaussian_noise(image, rng.uniform(1, 10), rng)
+    if kind == 2:
+        return reduce_resolution(image, int(rng.integers(64, 113)))
+    return change_brightness(change_contrast(image, rng.uniform(0.7, 1.3)),
+                             rng.uniform(0.7, 1.3))
+
+
 # nama kondisi -> (fungsi, apakah_acak)
 CONDITIONS = {
     "Original":           (lambda im, rng: im.copy(), False),

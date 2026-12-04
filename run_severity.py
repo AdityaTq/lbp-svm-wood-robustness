@@ -5,7 +5,8 @@ supaya terlihat di mana tepatnya model mulai gagal.
 
 Contoh:
     python run_severity.py
-    python run_severity.py --grid 4 4 --name severity_grid4x4
+    python run_severity.py --scales 8,1 16,2 24,3 --name severity_ms
+    python run_severity.py --scales 8,1 16,2 24,3 --augment --name severity_ms_aug
 Hasil: results/<name>/severity.csv dan severity.png
 """
 import argparse
@@ -22,6 +23,7 @@ from src.degradations import (change_brightness, change_contrast,
                               reduce_resolution)
 from src.features import extract_features
 from src.model import build_model
+from src.training import build_train_features
 
 # (judul, label sumbu x, daftar level, fungsi(img, level, rng), apakah acak)
 SWEEPS = {
@@ -42,16 +44,24 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--grid", nargs=2, type=int, default=list(config.LBP_GRID))
     ap.add_argument("--name", default="severity")
+    ap.add_argument("--scales", nargs="+", default=None, help="contoh: 8,1 16,2 24,3")
     ap.add_argument("--dataset", default=None)
+    ap.add_argument("--presmooth", type=float, default=0.0)
+    ap.add_argument("--augment", action="store_true")
+    ap.add_argument("--n-aug", type=int, default=2)
     args = ap.parse_args()
-    grid, scales = tuple(args.grid), config.LBP_SCALES
+    grid = tuple(args.grid)
+    scales = ([tuple(int(v) for v in x.split(",")) for x in args.scales]
+              if args.scales else config.LBP_SCALES)
     out = config.OUTPUT_DIR / args.name
     out.mkdir(parents=True, exist_ok=True)
 
     X_tr, X_te, y_tr, y_te = load_dataset(args.dataset or config.DATASET_DIR,
                                           config.IMG_SIZE, config.SEED)
-    model = build_model(**config.SVM_DEFAULT).fit(
-        extract_features(X_tr, scales, grid, config.LBP_METHOD), y_tr)
+    F_tr, y_fit = build_train_features(X_tr, y_tr, scales, grid, config.LBP_METHOD,
+                                       args.presmooth, args.augment, args.n_aug, config.SEED)
+    print("Data latih efektif:", len(y_fit), "| augment:", args.augment, "| presmooth:", args.presmooth)
+    model = build_model(**config.SVM_DEFAULT).fit(F_tr, y_fit)
 
     rows = []
     for title, (xlabel, levels, fn, is_random) in SWEEPS.items():
@@ -61,7 +71,7 @@ def main():
             for r in range(n_runs):
                 rng = np.random.default_rng(config.SEED + r)
                 feats = extract_features([fn(im, v, rng) for im in X_te],
-                                         scales, grid, config.LBP_METHOD)
+                                         scales, grid, config.LBP_METHOD, args.presmooth)
                 pred = model.predict(feats)
                 accs.append(accuracy_score(y_te, pred))
                 f1s.append(f1_score(y_te, pred, average="macro", zero_division=0))

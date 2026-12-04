@@ -20,7 +20,8 @@ def calculate_metrics(y_true, y_pred):
 
 
 def run_robustness(model, X_test, y_test, seed=42, n_noise_runs=5,
-                   scales=((8, 1),), grid=(1, 1), method="uniform", conditions=None):
+                   scales=((8, 1),), grid=(1, 1), method="uniform", conditions=None,
+                   presmooth=0.0):
     """Return (summary_df, predictions).
 
     Kondisi deterministik dijalankan 1x. Kondisi acak (noise) diulang
@@ -35,7 +36,7 @@ def run_robustness(model, X_test, y_test, seed=42, n_noise_runs=5,
         for run in range(n_runs):
             rng = np.random.default_rng(seed + run)
             transformed = [fn(img, rng) for img in X_test]
-            feats = extract_features(transformed, scales, grid, method)
+            feats = extract_features(transformed, scales, grid, method, presmooth)
             y_pred = model.predict(feats)
             run_metrics.append(calculate_metrics(y_test, y_pred))
             if run == 0:
