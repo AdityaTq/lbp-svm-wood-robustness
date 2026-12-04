@@ -27,6 +27,11 @@ def get_dataset_dir() -> Path:
 
 
 DATASET_DIR = get_dataset_dir()
+
+# Pemetaan nama folder kelas -> nama kelas yang benar (untuk memperbaiki typo antar split
+# TANPA mengubah dataset). Isi hanya setelah dipastikan satu kelas yang sama. Contoh:
+# LABEL_ALIASES = {"7017": "7012", "N4217": "N4127"}
+LABEL_ALIASES = {"7017": "7012", "N4217": "N4127"}
 OUTPUT_DIR = ROOT / "results"
 
 # ---------------------------------------------------------------- Preprocessing

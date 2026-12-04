@@ -17,6 +17,13 @@ def gaussian_blur(image, ksize):
     return cv2.GaussianBlur(image, (ksize, ksize), 0)
 
 
+def gaussian_blur_sigma(image, sigma):
+    """Blur dengan sigma kontinu (ukuran kernel dipilih otomatis). sigma=0 -> tanpa blur."""
+    if sigma <= 0:
+        return image.copy()
+    return cv2.GaussianBlur(image, (0, 0), sigmaX=sigma)
+
+
 def gaussian_noise(image, sigma, rng):
     noise = rng.normal(0, sigma, image.shape)
     return np.clip(image.astype(np.float32) + noise, 0, 255).astype(np.uint8)

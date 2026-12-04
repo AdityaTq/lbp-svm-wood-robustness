@@ -19,9 +19,10 @@ def preprocess_image(image_bgr, img_size):
     return cv2.resize(gray, img_size, interpolation=cv2.INTER_AREA)
 
 
-def read_split(split_dir, img_size):
+def read_split(split_dir, img_size, label_aliases=None):
     """Baca satu split (train/valid/test). Return (list citra gray, list label)."""
     split_dir = Path(split_dir)
+    label_aliases = label_aliases or {}
     images, labels = [], []
     if not split_dir.exists():
         return images, labels
@@ -37,11 +38,11 @@ def read_split(split_dir, img_size):
                 print("Peringatan: gambar tidak terbaca:", path)
                 continue
             images.append(preprocess_image(img, img_size))
-            labels.append(class_dir.name)
+            labels.append(label_aliases.get(class_dir.name, class_dir.name))
     return images, labels
 
 
-def load_dataset(dataset_dir, img_size, seed=42, test_size=0.20):
+def load_dataset(dataset_dir, img_size, seed=42, test_size=0.20, label_aliases=None):
     """Return X_train, X_test, y_train, y_test (X berupa list citra gray).
 
     - Jika ada folder train & test: train(+valid) dipakai melatih, test untuk uji.
@@ -51,19 +52,27 @@ def load_dataset(dataset_dir, img_size, seed=42, test_size=0.20):
     if not dataset_dir.exists():
         raise FileNotFoundError(f"Folder dataset tidak ditemukan: {dataset_dir}")
 
+    if label_aliases is None:   # default: ambil dari config.LABEL_ALIASES
+        try:
+            import config
+            label_aliases = getattr(config, "LABEL_ALIASES", {})
+        except ImportError:
+            label_aliases = {}
+
     train_dir, valid_dir, test_dir = (dataset_dir / n for n in ("train", "valid", "test"))
 
     if train_dir.exists() and test_dir.exists():
-        X_train, y_train = read_split(train_dir, img_size)
-        X_valid, y_valid = read_split(valid_dir, img_size)
+        X_train, y_train = read_split(train_dir, img_size, label_aliases)
+        X_valid, y_valid = read_split(valid_dir, img_size, label_aliases)
         X_train += X_valid
         y_train += y_valid
-        X_test, y_test = read_split(test_dir, img_size)
+        X_test, y_test = read_split(test_dir, img_size, label_aliases)
         if not X_train or not X_test:
             raise ValueError("Data train atau test kosong. Periksa struktur folder.")
+        check_class_consistency(y_train, y_test)
         mode = "train(+valid) / test dari folder"
     else:
-        X_all, y_all = read_split(dataset_dir, img_size)
+        X_all, y_all = read_split(dataset_dir, img_size, label_aliases)
         if not X_all:
             raise ValueError("Tidak ada gambar ditemukan di " + str(dataset_dir))
         X_train, X_test, y_train, y_test = train_test_split(
@@ -74,3 +83,20 @@ def load_dataset(dataset_dir, img_size, seed=42, test_size=0.20):
     print(f"Mode: {mode} | latih={len(X_train)} uji={len(X_test)} "
           f"kelas={len(set(y_train))}")
     return X_train, X_test, np.array(y_train), np.array(y_test)
+
+
+def check_class_consistency(y_train, y_test):
+    """Hentikan program jika himpunan kelas train dan test tidak sama.
+    Kasus umum: nama folder kelas berbeda (typo) antar split."""
+    train_cls, test_cls = set(y_train), set(y_test)
+    if train_cls == test_cls:
+        return
+    only_train = sorted(train_cls - test_cls)
+    only_test = sorted(test_cls - train_cls)
+    raise ValueError(
+        "Kelas pada train dan test tidak sama!\n"
+        f"  Hanya ada di train: {only_train}\n"
+        f"  Hanya ada di test : {only_test}\n"
+        "Periksa nama folder kelas (mungkin typo). Jika sudah dipastikan satu kelas yang sama, "
+        "isi LABEL_ALIASES di config.py, contoh: {\"7017\": \"7012\"}"
+    )
