@@ -1,8 +1,8 @@
 # Panduan Kontributor
 
-Panduan ini untuk anggota tim yang baru bergabung di proyek **Analisis Robustness Klasifikasi Citra Kayu Menggunakan LBP dan SVM**. Ikuti urutannya dari atas; setup pertama memakan waktu sekitar 30–45 menit (sebagian besar menunggu unduhan dataset dan instalasi library).
+Panduan ini untuk anggota tim yang baru bergabung di proyek **Analisis Robustness Klasifikasi Citra Kayu Menggunakan LBP dan SVM**. Ikuti urutannya dari atas; setup pertama memakan waktu sekitar 20–30 menit (sebagian besar menunggu instalasi library dan unduhan dataset).
 
-Perintah di bawah ditulis untuk **Windows (PowerShell)**. Untuk Mac/Linux, perbedaannya dicatat di tempatnya.
+Perintah ditulis untuk **Windows (PowerShell)**. Untuk Mac/Linux, perbedaannya dicatat di tempatnya.
 
 ---
 
@@ -14,18 +14,15 @@ Perintah di bawah ditulis untuk **Windows (PowerShell)**. Untuk Mac/Linux, perbe
 | Python 3.10 atau lebih baru | `python --version` | https://www.python.org/downloads (centang *Add Python to PATH*) |
 | VS Code | — | Pasang ekstensi **Python** dan **Jupyter** (Microsoft) |
 | Akun GitHub | — | https://github.com/signup |
-| Ruang disk | — | sekitar 4–5 GB: dataset (±3 GB) dan virtual environment (±1 GB) |
-
-Kalau drive C hampir penuh, simpan seluruh proyek dan dataset di drive lain (misalnya `D:\Project\`).
+| Ruang disk | — | sekitar 2 GB: dataset (±50 MB) dan virtual environment (±1 GB) |
 
 ---
 
 ## 2. Akses ke repo
 
-Repo: https://github.com/AdityaTq/lbp-svm-wood-robustness
+Repo bersifat **private**: https://github.com/AdityaTq/lbp-svm-wood-robustness
 
-- **Kamu sudah diundang sebagai collaborator:** buka email undangan dari GitHub (atau https://github.com/notifications), lalu klik **Accept invitation**. Dengan akses ini kamu bisa membuat branch dan push langsung ke repo.
-- **Kamu belum diundang:** repo bisa dibaca dan di-clone tanpa login, tapi tidak bisa di-push. Klik tombol **Fork** di halaman repo, kerjakan di fork milikmu, lalu kirim perubahan lewat Pull Request (lihat bagian 8).
+Minta pemilik repo (Aditya) mengundang akun GitHub-mu sebagai **collaborator**. Lalu buka email undangan dari GitHub (atau https://github.com/notifications) dan klik **Accept invitation**. Tanpa undangan, repo tidak bisa dibuka maupun di-clone.
 
 ---
 
@@ -39,7 +36,7 @@ cd lbp-svm-wood-robustness
 code .
 ```
 
-Perintah `code .` membuka folder itu di VS Code. Untuk fork, ganti `AdityaTq` dengan username GitHub-mu.
+Saat pertama kali, akan muncul jendela login GitHub di browser; login dengan akun yang sudah menerima undangan.
 
 Atur identitas Git sekali saja (kalau belum pernah):
 
@@ -60,43 +57,44 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Berhasil kalau prompt diawali `(.venv)`.
+Berhasil kalau prompt diawali `(.venv)`. **Aktivasi ini perlu diulang setiap kali membuka terminal baru.**
 
 - Kalau muncul error *running scripts is disabled*, jalankan sekali `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, lalu ulangi perintah aktivasi.
 - Kalau `python` tidak dikenali, coba `py -m venv .venv`.
 - Mac/Linux: `python3 -m venv .venv` lalu `source .venv/bin/activate`.
 
-Lalu pilih interpreter di VS Code: `Ctrl+Shift+P` → **Python: Select Interpreter** → pilih yang bertuliskan `.venv`.
+Pilih interpreter di VS Code: `Ctrl+Shift+P` → **Python: Select Interpreter** → pilih yang bertuliskan `.venv`.
 
 ---
 
 ## 5. Siapkan dataset
 
-Dataset **tidak ada di GitHub**. Dataset berasal dari pembimbing KP dan dipakai dengan izin, jadi **jangan dibagikan di luar tim** dan jangan pernah di-commit.
+Dataset: **Wood Species Dataset** (Barmpoutis, 2019), lisensi **CC BY 4.0**, terbuka untuk umum. Dataset **tidak ada di GitHub**; unduh sendiri dari salah satu sumber:
 
-1. Unduh dari: **[ISI LINK GOOGLE DRIVE DI SINI]**
-2. Ekstrak dan letakkan di dalam folder repo sehingga strukturnya persis seperti ini:
+- Zenodo (sumber asli): https://zenodo.org/records/2545611
+- Salinan Drive tim (sudah dalam folder `Train` dan `Test`): https://drive.google.com/drive/folders/19LkwiR8w2Q1cixei7dI2amr6EGAihMSi?usp=sharing
+
+Ekstrak dan letakkan di dalam folder repo sehingga strukturnya persis seperti ini:
 
 ```
 lbp-svm-wood-robustness/
 └── data/
-    ├── train/   (subfolder per kelas)
-    ├── valid/
-    └── test/
+    ├── Train/   1/  2/  ...  12/     (berkas seperti 100_1.jpg)
+    └── Test/    1000_1.jpg  1001_1.jpg  ...    (berkas langsung, tanpa subfolder)
 ```
 
-Pastikan `train`, `valid`, dan `test` langsung berada di dalam `data/`, bukan terbungkus satu folder lagi (misalnya `data/data12/train`).
+Pastikan `Train` dan `Test` langsung berada di dalam `data/`, bukan terbungkus satu folder lagi. Nama folder boleh huruf besar atau kecil. Nama berkas berpola `<nomor_foto>_<kelas>.jpg`; di `Test`, kelasnya dibaca dari angka setelah garis bawah.
 
-**Kalau dataset mau disimpan di luar folder repo** (misalnya karena ruang C terbatas), arahkan lewat variabel lingkungan:
+**Kalau dataset mau disimpan di luar folder repo**, arahkan lewat variabel lingkungan:
 
 ```powershell
-$env:WOOD_DATASET_DIR = "D:\data\data12"          # berlaku untuk terminal ini saja
-setx WOOD_DATASET_DIR "D:\data\data12"            # permanen (buka ulang VS Code setelahnya)
+$env:WOOD_DATASET_DIR = "D:\data\wood"          # berlaku untuk terminal ini saja
+setx WOOD_DATASET_DIR "D:\data\wood"            # permanen (buka ulang VS Code setelahnya)
 ```
 
-Mac/Linux: `export WOOD_DATASET_DIR="/path/ke/data12"`.
+Mac/Linux: `export WOOD_DATASET_DIR="/path/ke/wood"`.
 
-> Nama folder `7017` dan `N4217` di `test` memang salah nama (seharusnya `7012` dan `N4127`). Koreksinya sudah diatur otomatis lewat `LABEL_ALIASES` di `config.py`. **Jangan ubah nama folder dataset dan jangan ubah pemetaan itu.**
+Jangan commit dataset ke repo. `.gitignore` sudah menjaganya, tetapi tetap periksa `git status` sebelum `git add .`.
 
 ---
 
@@ -105,25 +103,17 @@ Mac/Linux: `export WOOD_DATASET_DIR="/path/ke/data12"`.
 ```powershell
 pytest -q
 python -c "import config; print(config.DATASET_DIR, config.DATASET_DIR.exists())"
-```
-
-Hasil yang benar:
-- `5 passed`
-- `...\data True` (atau path yang kamu atur)
-
-Opsional, memeriksa isi dataset (ukuran citra per kelas, duplikat):
-
-```powershell
 python cek_dataset.py
 ```
 
-Harus terlihat **12 kelas** dan `Duplikat lintas split : 0`.
+Hasil yang benar:
+- `6 passed`
+- `...\data True` (atau path yang kamu atur)
+- `cek_dataset.py` mencetak **Total: 8543 citra | kelas: 12**, ukuran citra `200x200`, dan `Tidak cocok dengan nama folder: 0`
 
 ---
 
 ## 7. Jalankan eksperimen pertama
-
-Pembacaan dataset (citra beresolusi tinggi) memakan **beberapa menit tanpa tampilan apa pun**. Jangan ditutup atau di-`Ctrl+C` selama menunggu.
 
 ```powershell
 python run_experiment.py --scales 8,1 16,2 24,3 --name coba_<namamu>
@@ -131,20 +121,19 @@ python run_experiment.py --scales 8,1 16,2 24,3 --name coba_<namamu>
 
 Ganti `<namamu>` dengan namamu, misalnya `coba_budi`. Tiap eksperimen **wajib** memakai `--name` yang unik, supaya hasilnya tidak menimpa hasil orang lain. Hasil tersimpan di `results\coba_<namamu>\`.
 
-Angka acuan untuk memastikan setup-mu benar (selisih sampai sekitar 1 poin masih wajar karena versi library bisa sedikit berbeda):
-
-| Perintah | Accuracy Original | Blur 3×3 |
-|---|---|---|
-| `python run_experiment.py --scales 8,1 16,2 24,3` (konfigurasi final) | sekitar **98,2%** | sekitar 10,8% |
-| `python run_experiment.py` (baseline bawaan) | sekitar **88,8%** | sekitar 9,4% |
-
 Baris pertama output harus berbunyi:
 
 ```
-Mode: train(+valid) / test dari folder | latih=1906 uji=223 kelas=12
+Mode: train / test dari folder | latih=5708 uji=2835 kelas=12
 ```
 
-Kalau angkanya jauh berbeda, periksa dulu struktur folder dataset (bagian 5) sebelum mencari penyebab lain.
+Angka acuan untuk memastikan setup-mu benar (selisih sampai sekitar 1 poin masih wajar karena versi library bisa sedikit berbeda):
+
+| Perintah | Accuracy Original | Blur 3×3 | Noise σ=10 |
+|---|---|---|---|
+| `python run_experiment.py --scales 8,1 16,2 24,3` (konfigurasi final) | sekitar **77,5%** | sekitar 31,3% | sekitar 9,5% |
+| `python run_experiment.py --scales 8,1 16,2 24,3 --augment` | sekitar **75,1%** | sekitar 71,1% | sekitar 43,3% |
+| `python run_experiment.py` (baseline bawaan) | sekitar **56,8%** | sekitar 25,8% | sekitar 7,9% |
 
 > **Penting:** konfigurasi bawaan `config.py` masih LBP global (baseline). Untuk konfigurasi final, **selalu** sertakan `--scales 8,1 16,2 24,3`.
 
@@ -156,7 +145,10 @@ Opsi lain yang tersedia:
 | `--augment` | latih dengan augmentasi gangguan ringan |
 | `--presmooth 1.0` | Gaussian blur σ=1 sebelum LBP |
 | `--tune` | grid search SVM (lambat) |
+| `--cv` | cetak F1 validasi silang pada data latih |
+| `--img-size 200` | pakai ukuran asli 200×200 tanpa resize |
 | `python run_severity.py ...` | kurva severity (level gangguan halus) |
+| `python analisis_kelas.py ...` | analisis per kelas |
 
 Penjelasan lengkap dan hasil semua eksperimen ada di [README.md](README.md).
 
@@ -169,7 +161,7 @@ Penjelasan lengkap dan hasil semua eksperimen ada di [README.md](README.md).
 ```powershell
 git checkout main
 git pull                                   # ambil perubahan terbaru
-git checkout -b fitur/nama-singkat         # buat branch, contoh: fitur/analisis-per-kelas
+git checkout -b fitur/nama-singkat         # buat branch, contoh: fitur/presmooth-zenodo
 
 # ... kerjakan, jalankan pytest -q ...
 
@@ -183,7 +175,7 @@ Setelah push, buka halaman repo di GitHub, klik **Compare & pull request**, tuli
 
 Sebelum `git add .`, selalu cek `git status`:
 - Folder `data/` dan `.venv/` **tidak boleh** muncul (sudah diabaikan `.gitignore`).
-- Tidak boleh ada file gambar kayu atau file model besar.
+- Tidak boleh ada file dataset atau file model besar.
 - Hasil eksperimen di `results/` (CSV dan grafik) boleh di-commit.
 
 Peringatan `LF will be replaced by CRLF` di Windows tidak berbahaya dan bisa diabaikan.
@@ -197,10 +189,11 @@ Kalau terjadi konflik saat `git pull` atau merge, jangan dipaksa. Kabari anggota
 - Ubah parameter eksperimen hanya di `config.py`, jangan ditulis langsung di dalam kode lain.
 - Jalankan `pytest -q` sebelum membuat Pull Request.
 - Satu eksperimen = satu `--name` unik.
-- Jangan mengubah dataset, nama foldernya, atau `LABEL_ALIASES`.
+- Jangan mengubah dataset atau nama foldernya.
 - Jangan commit dataset, token, atau kata sandi.
 - Ubah seperlunya saja pada file yang dipakai bersama (`src/`), dan jelaskan perubahannya di deskripsi Pull Request.
 - Kalau mengubah cara menghitung hasil, jalankan ulang dan bandingkan dengan angka acuan di bagian 7 agar tidak merusak hasil yang sudah ada.
+- Cantumkan sitasi dataset (lihat README) pada laporan.
 
 ---
 
@@ -210,10 +203,11 @@ Pilih salah satu dan koordinasikan dulu di grup supaya tidak dikerjakan dobel. S
 
 | Kode | Pekerjaan | Petunjuk |
 |---|---|---|
-| E5 | Analisis per kelas | `results/*/cm_original.png` sudah ada; bandingkan kelas `6171631` dan `N4127` (foto 3456×3456) dengan kelas lain |
-| E6 | Cek kemiripan antar foto (kebocoran data) | `cek_dataset.py` baru mendeteksi duplikat persis; cari kemiripan hasil crop atau papan yang sama |
-| E9 | Beberapa pembagian data acak | perlu menyesuaikan `src/data_loader.py` dan mengulang eksperimen untuk rentang kepercayaan |
-| E10 | Degradasi pada resolusi asli, baru di-resize | `src/degradations.py` dan `src/data_loader.py`; lebih lambat karena citra asli 2160 atau 3456 piksel |
+| E8 | Pre-smoothing sebelum LBP pada dataset ini | opsi `--presmooth` sudah ada; jalankan tanpa dan dengan `--augment`, bandingkan lewat `run_severity.py` dan `bandingkan_severity.py` |
+| E6 | Cek kemiripan citra Train dan Test (kebocoran) | `cek_dataset.py` baru mendeteksi duplikat persis; cari ukuran kemiripan (mis. jarak fitur terdekat) antara citra uji dan citra latih |
+| E9 | Pengulangan untuk rentang kepercayaan | variasikan seed augmentasi dan pelatihan di `src/training.py` dan `config.py` |
+| E10 | Degradasi pada resolusi asli (200×200), baru di-resize | `src/degradations.py` dan `src/data_loader.py`; citra kecil sehingga cepat dijalankan |
+| — | Perbarui notebook agar memakai konfigurasi final dan opsi augmentasi | `notebooks/01_pipeline_utama.ipynb` |
 
 ---
 
@@ -221,16 +215,16 @@ Pilih salah satu dan koordinasikan dulu di grup supaya tidak dikerjakan dobel. S
 
 | Gejala | Kemungkinan penyebab dan solusi |
 |---|---|
+| `pytest` atau `python` tidak dikenali, prompt tanpa `(.venv)` | Environment belum aktif. Jalankan `.venv\Scripts\Activate.ps1`. |
 | `ModuleNotFoundError: No module named 'src'` atau `'config'` | Terminal tidak berada di folder root repo. Jalankan `cd` ke folder repo. |
-| `ModuleNotFoundError: cv2` (atau `skimage`, `sklearn`) | Environment belum aktif atau library belum terpasang. Aktifkan `.venv`, lalu `pip install -r requirements.txt`. |
+| `ModuleNotFoundError: cv2` (atau `skimage`, `sklearn`) | Library belum terpasang di environment ini. Aktifkan `.venv`, lalu `pip install -r requirements.txt`. |
 | `ValueError: Tidak ada gambar ditemukan` | Folder `data/` kosong atau salah tingkat. Periksa struktur di bagian 5. |
-| `ValueError: Kelas pada train dan test tidak sama` | Nama folder kelas tidak konsisten antar split. Jangan ubah dataset; kabari anggota tim. |
+| `ValueError: Kelas pada train dan test tidak sama` | Nama berkas atau folder kelas tidak konsisten. Jangan ubah dataset; kabari anggota tim. |
 | `FileNotFoundError` untuk dataset | `WOOD_DATASET_DIR` menunjuk ke path yang salah. Jalankan perintah verifikasi di bagian 6. |
-| Program "diam" saat dijalankan | Normal: membaca ratusan foto besar butuh beberapa menit. Tunggu. |
-| Prompt tidak diawali `(.venv)` | Jalankan `.venv\Scripts\Activate.ps1` lagi. |
-| `git push` ditolak (*permission denied*) | Kamu belum menerima undangan collaborator, atau bukan collaborator. Gunakan Fork (bagian 2). |
+| `Mode: ... latih=... uji=...` angkanya berbeda dari 5708 dan 2835 | Dataset tidak lengkap atau berbeda versi. Unduh ulang dan cek dengan `python cek_dataset.py`. |
+| `git clone` atau `git push` ditolak (*not found* / *permission denied*) | Kamu belum menerima undangan collaborator, atau login dengan akun GitHub yang berbeda. |
 | `git push` ditolak (*rejected*, ada perubahan lain di remote) | Jalankan `git pull --rebase`, lalu push lagi. |
-| Angka hasil jauh berbeda dari acuan | Pastikan memakai `--scales 8,1 16,2 24,3` dan dataset lengkap (1906 latih, 223 uji, 12 kelas). |
+| Angka hasil jauh berbeda dari acuan | Pastikan memakai `--scales 8,1 16,2 24,3` dan dataset lengkap (5708 latih, 2835 uji, 12 kelas). |
 
 ---
 
@@ -259,23 +253,24 @@ git push
 
 ## Alternatif: Google Colab
 
-Kalau laptop tidak kuat atau ruang disk terbatas, jalankan di Colab. Repo bersifat publik, jadi clone tidak butuh token:
+Kalau laptop tidak kuat, jalankan di Colab. Karena repo **private**, clone memerlukan Personal Access Token (GitHub → Settings → Developer settings → Personal access tokens, izin `repo`). Simpan token di menu **Secrets** Colab dengan nama `GITHUB_TOKEN`, jangan tulis langsung di notebook.
 
 ```python
-from google.colab import drive
+from google.colab import drive, userdata
 drive.mount("/content/drive")
+token = userdata.get("GITHUB_TOKEN")
 
-!git clone https://github.com/AdityaTq/lbp-svm-wood-robustness.git
+!git clone https://{token}@github.com/AdityaTq/lbp-svm-wood-robustness.git
 %cd lbp-svm-wood-robustness
 !pip install -q -r requirements.txt
 ```
 
-Dataset dibaca dari Google Drive. Jika path-nya berbeda dari `/content/drive/MyDrive/Project Sains data/Copy of data12`, atur sebelum menjalankan:
+Untuk dataset: buka tautan Drive tim di bagian 5, klik kanan folder `Data` → **Organize → Add shortcut** → pilih lokasi di Drive-mu. Lalu arahkan program ke folder itu:
 
 ```python
 import os
-os.environ["WOOD_DATASET_DIR"] = "/content/drive/MyDrive/<lokasi dataset-mu>"
+os.environ["WOOD_DATASET_DIR"] = "/content/drive/MyDrive/<lokasi shortcut>/Data"
 !python run_experiment.py --scales 8,1 16,2 24,3 --name coba_colab
 ```
 
-Hasil di Colab akan hilang saat sesi berakhir; unduh folder `results/` atau simpan ke Drive. Untuk mengirim perubahan kode ke GitHub dari Colab, lebih mudah mengerjakannya di laptop dengan alur Git di bagian 8.
+Hasil di Colab akan hilang saat sesi berakhir; unduh folder `results/` atau simpan ke Drive. Untuk mengirim perubahan kode ke GitHub, lebih mudah mengerjakannya di laptop dengan alur Git di bagian 8.
