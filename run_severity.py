@@ -25,19 +25,22 @@ from src.features import extract_features
 from src.model import build_model
 from src.training import build_train_features
 
-# (judul, label sumbu x, daftar level, fungsi(img, level, rng), apakah acak)
-SWEEPS = {
-    "Gaussian noise": ("Sigma noise", [0, 1, 2, 3, 5, 8, 10, 15, 25],
-                       lambda im, v, rng: gaussian_noise(im, v, rng) if v > 0 else im.copy(), True),
-    "Gaussian blur": ("Sigma blur", [0, 0.3, 0.5, 0.75, 1.0, 1.5, 2.0],
-                      lambda im, v, rng: gaussian_blur_sigma(im, v), False),
-    "Resolusi": ("Ukuran sisi (piksel)", [128, 112, 96, 80, 64, 48, 32],
-                 lambda im, v, rng: reduce_resolution(im, int(v)) if v < 128 else im.copy(), False),
-    "Brightness": ("Faktor kecerahan", [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5],
-                   lambda im, v, rng: change_brightness(im, v), False),
-    "Contrast": ("Faktor kontras", [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5],
-                 lambda im, v, rng: change_contrast(im, v), False),
-}
+def build_sweeps(W):
+    """(label sumbu x, daftar level, fungsi(img, level, rng), apakah acak) per jenis gangguan.
+    Level resolusi relatif terhadap sisi citra W (128 -> 128,112,96,80,64,48,32)."""
+    res_levels = [W, W * 7 // 8, W * 3 // 4, W * 5 // 8, W // 2, W * 3 // 8, W // 4]
+    return {
+        "Gaussian noise": ("Sigma noise", [0, 1, 2, 3, 5, 8, 10, 15, 25],
+                           lambda im, v, rng: gaussian_noise(im, v, rng) if v > 0 else im.copy(), True),
+        "Gaussian blur": ("Sigma blur", [0, 0.3, 0.5, 0.75, 1.0, 1.5, 2.0],
+                          lambda im, v, rng: gaussian_blur_sigma(im, v), False),
+        "Resolusi": ("Ukuran sisi (piksel)", res_levels,
+                     lambda im, v, rng: reduce_resolution(im, int(v)) if v < W else im.copy(), False),
+        "Brightness": ("Faktor kecerahan", [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5],
+                       lambda im, v, rng: change_brightness(im, v), False),
+        "Contrast": ("Faktor kontras", [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5],
+                     lambda im, v, rng: change_contrast(im, v), False),
+    }
 
 
 def main():
@@ -46,6 +49,7 @@ def main():
     ap.add_argument("--name", default="severity")
     ap.add_argument("--scales", nargs="+", default=None, help="contoh: 8,1 16,2 24,3")
     ap.add_argument("--dataset", default=None)
+    ap.add_argument("--img-size", type=int, default=None, help="sisi citra (persegi); bawaan config.IMG_SIZE")
     ap.add_argument("--presmooth", type=float, default=0.0)
     ap.add_argument("--augment", action="store_true")
     ap.add_argument("--n-aug", type=int, default=2)
@@ -56,8 +60,10 @@ def main():
     out = config.OUTPUT_DIR / args.name
     out.mkdir(parents=True, exist_ok=True)
 
+    img_size = (args.img_size, args.img_size) if args.img_size else config.IMG_SIZE
+    SWEEPS = build_sweeps(img_size[0])
     X_tr, X_te, y_tr, y_te = load_dataset(args.dataset or config.DATASET_DIR,
-                                          config.IMG_SIZE, config.SEED)
+                                          img_size, config.SEED)
     F_tr, y_fit = build_train_features(X_tr, y_tr, scales, grid, config.LBP_METHOD,
                                        args.presmooth, args.augment, args.n_aug, config.SEED)
     print("Data latih efektif:", len(y_fit), "| augment:", args.augment, "| presmooth:", args.presmooth)

@@ -5,7 +5,7 @@ Contoh:
 Hasil: results/perbandingan_<a>_vs_<b>/ (grafik, tabel CSV, ringkasan di terminal)
 
 Rentang augmentasi latih (harus sama dengan src/degradations.random_degradation):
-    noise sigma 1-10 | blur sigma 0.3-1.5 | resolusi 64-112 | brightness & contrast 0.7-1.3
+    noise sigma 1-10 | blur sigma 0.3-1.5 | resolusi 50%-87,5% dari sisi citra | brightness & contrast 0.7-1.3
 """
 import sys
 
@@ -36,6 +36,9 @@ def main():
         sys.exit(__doc__)
     a, b = sys.argv[1], sys.argv[2]
     da = pd.read_csv(config.OUTPUT_DIR / a / "severity.csv")
+    W = int(da[da["Gangguan"] == "Resolusi"]["Level"].max())   # sisi citra (tanpa degradasi)
+    RANGE["Resolusi"] = (W // 2, W * 7 // 8)
+    CLEAN["Resolusi"] = W
     db = pd.read_csv(config.OUTPUT_DIR / b / "severity.csv")
     m = da.merge(db, on=["Gangguan", "Level"], suffixes=(f" [{a}]", f" [{b}]"))
     m["Zona"] = m.apply(zona, axis=1)

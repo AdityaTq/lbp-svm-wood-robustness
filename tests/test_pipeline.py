@@ -45,6 +45,10 @@ def test_presmooth_and_augment():
     assert f0.shape == (5, 10) and f1.shape == (15, 10) and len(y1) == 15
     out = random_degradation(imgs[0], np.random.default_rng(0))
     assert out.shape == imgs[0].shape and out.dtype == np.uint8
+    big = (np.random.default_rng(9).random((200, 200)) * 255).astype(np.uint8)
+    for seed in range(20):
+        o = random_degradation(big, np.random.default_rng(seed))
+        assert o.shape == (200, 200) and o.dtype == np.uint8
 
 
 def test_degradations_keep_shape_and_dtype():
@@ -63,6 +67,29 @@ def test_noise_is_reproducible():
     assert np.array_equal(a, b)
 
 
+def test_zenodo_layout_and_case_insensitive():
+    """Train/<kelas>/<foto>_<kelas>.jpg dan Test/<foto>_<kelas>.jpg (label dari nama berkas)."""
+    import tempfile
+    from src.data_loader import class_order, parse_filename
+    assert parse_filename("1000_12.jpg") == (1000, "12")
+    assert parse_filename("abc.jpg") == (None, None)
+    assert class_order(["10", "2", "1", "12"]) == ["1", "2", "10", "12"]
+    rng = np.random.default_rng(0)
+    with tempfile.TemporaryDirectory() as tmp:
+        for c in (1, 2, 3):
+            d = Path(tmp) / "Train" / str(c)
+            d.mkdir(parents=True)
+            for i in range(6):
+                cv2.imwrite(str(d / f"{i}_{c}.png"), (rng.random((60, 60)) * 255).astype(np.uint8))
+        (Path(tmp) / "Test").mkdir()
+        for c in (1, 2, 3):
+            for i in range(10, 12):
+                cv2.imwrite(str(Path(tmp) / "Test" / f"{i}_{c}.png"), (rng.random((60, 60)) * 255).astype(np.uint8))
+        X_tr, X_te, y_tr, y_te = load_dataset(tmp, (128, 128))
+        assert len(X_tr) == 18 and len(X_te) == 6
+        assert sorted(set(y_te)) == ["1", "2", "3"] and sorted(set(y_tr)) == ["1", "2", "3"]
+
+
 def test_end_to_end(tmp_path=None):
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
@@ -77,5 +104,5 @@ def test_end_to_end(tmp_path=None):
 
 if __name__ == "__main__":
     test_feature_shapes(); test_presmooth_and_augment(); test_degradations_keep_shape_and_dtype()
-    test_noise_is_reproducible(); test_end_to_end()
+    test_noise_is_reproducible(); test_zenodo_layout_and_case_insensitive(); test_end_to_end()
     print("Semua test lulus.")

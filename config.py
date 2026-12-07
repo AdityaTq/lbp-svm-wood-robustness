@@ -14,7 +14,7 @@ N_NOISE_RUNS = 5          # pengulangan untuk kondisi acak (Gaussian noise)
 #   1. Environment variable WOOD_DATASET_DIR
 #   2. Google Drive (jika dijalankan di Colab)
 #   3. folder ./data lokal
-_COLAB_PATH = Path("/content/drive/MyDrive/Project Sains data/Copy of data12")
+_COLAB_PATH = Path("/content/drive/MyDrive/Tubes PSD/Data")
 
 
 def get_dataset_dir() -> Path:
@@ -28,10 +28,9 @@ def get_dataset_dir() -> Path:
 
 DATASET_DIR = get_dataset_dir()
 
-# Pemetaan nama folder kelas -> nama kelas yang benar (untuk memperbaiki typo antar split
-# TANPA mengubah dataset). Isi hanya setelah dipastikan satu kelas yang sama. Contoh:
-# LABEL_ALIASES = {"7017": "7012", "N4217": "N4127"}
-LABEL_ALIASES = {"7017": "7012", "N4217": "N4127"}
+# Pemetaan nama kelas -> nama yang benar (untuk memperbaiki typo antar split TANPA mengubah
+# dataset). Dataset Wood Species (Zenodo) tidak memerlukannya. Contoh jika dibutuhkan: {"7017": "7012"}
+LABEL_ALIASES = {}
 OUTPUT_DIR = ROOT / "results"
 
 # ---------------------------------------------------------------- Preprocessing

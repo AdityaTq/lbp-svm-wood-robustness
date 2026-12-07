@@ -42,8 +42,9 @@ def random_degradation(image, rng):
         return gaussian_blur_sigma(image, rng.uniform(0.3, 1.5))
     if kind == 1:
         return gaussian_noise(image, rng.uniform(1, 10), rng)
-    if kind == 2:
-        return reduce_resolution(image, int(rng.integers(64, 113)))
+    if kind == 2:   # sisi baru = 50%-87,5% ukuran citra (128 px -> 64..112)
+        h = image.shape[0]
+        return reduce_resolution(image, int(rng.integers(h // 2, h * 7 // 8 + 1)))
     return change_brightness(change_contrast(image, rng.uniform(0.7, 1.3)),
                              rng.uniform(0.7, 1.3))
 
