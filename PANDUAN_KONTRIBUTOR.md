@@ -207,7 +207,6 @@ Pilih salah satu dan koordinasikan dulu di grup supaya tidak dikerjakan dobel. S
 | E6 | Cek kemiripan citra Train dan Test (kebocoran) | `cek_dataset.py` baru mendeteksi duplikat persis; cari ukuran kemiripan (mis. jarak fitur terdekat) antara citra uji dan citra latih |
 | E9 | Pengulangan untuk rentang kepercayaan | variasikan seed augmentasi dan pelatihan di `src/training.py` dan `config.py` |
 | E10 | Degradasi pada resolusi asli (200×200), baru di-resize | `src/degradations.py` dan `src/data_loader.py`; citra kecil sehingga cepat dijalankan |
-| — | Perbarui notebook agar memakai konfigurasi final dan opsi augmentasi | `notebooks/01_pipeline_utama.ipynb` |
 
 ---
 
@@ -251,26 +250,14 @@ git push
 
 ---
 
-## Alternatif: Google Colab
+## Alternatif: Google Colab (tanpa memasang apa pun)
 
-Kalau laptop tidak kuat, jalankan di Colab. Karena repo **private**, clone memerlukan Personal Access Token (GitHub → Settings → Developer settings → Personal access tokens, izin `repo`). Simpan token di menu **Secrets** Colab dengan nama `GITHUB_TOKEN`, jangan tulis langsung di notebook.
+Kalau laptop tidak kuat atau kamu hanya ingin mencoba, gunakan notebook `notebooks/01_pipeline_utama.ipynb`. Seluruh langkahnya sudah otomatis di dalam notebook; kamu hanya perlu menyiapkan tiga hal sekali saja:
 
-```python
-from google.colab import drive, userdata
-drive.mount("/content/drive")
-token = userdata.get("GITHUB_TOKEN")
+1. **Akses repo:** minta undangan collaborator (bagian 2).
+2. **Token GitHub** (repo ini private): GitHub → Settings → Developer settings → Personal access tokens → *Tokens (classic)* → Generate new token, centang izin `repo`. Di Colab, klik ikon kunci 🔑 (**Secrets**) di panel kiri → *Add new secret* → nama `GITHUB_TOKEN`, nilai = token → aktifkan **Notebook access**. Jangan menempel token langsung di sel notebook.
+3. **Dataset:** buka tautan Drive tim di bagian 5, klik kanan folder `Data` → **Organize → Add shortcut** → pilih *My Drive*. Notebook akan mencarinya sendiri (bila lokasinya tidak biasa, isi `LOKASI_DATASET_MANUAL` di sel 1b).
 
-!git clone https://{token}@github.com/AdityaTq/lbp-svm-wood-robustness.git
-%cd lbp-svm-wood-robustness
-!pip install -q -r requirements.txt
-```
+Lalu buka notebook di Colab: *File → Open notebook → tab GitHub*, centang **Include private repos**, pilih repo ini dan berkas notebooknya (atau unggah berkas `.ipynb` secara manual). Pilih **Runtime → Run all** dan izinkan akses ke Google Drive saat diminta. Pengaturan (konfigurasi, augmentasi, nama eksperimen) ada di sel 2 berupa formulir; hasil tersimpan ke `My Drive/lbp-svm-hasil/<nama eksperimen>`.
 
-Untuk dataset: buka tautan Drive tim di bagian 5, klik kanan folder `Data` → **Organize → Add shortcut** → pilih lokasi di Drive-mu. Lalu arahkan program ke folder itu:
-
-```python
-import os
-os.environ["WOOD_DATASET_DIR"] = "/content/drive/MyDrive/<lokasi shortcut>/Data"
-!python run_experiment.py --scales 8,1 16,2 24,3 --name coba_colab
-```
-
-Hasil di Colab akan hilang saat sesi berakhir; unduh folder `results/` atau simpan ke Drive. Untuk mengirim perubahan kode ke GitHub, lebih mudah mengerjakannya di laptop dengan alur Git di bagian 8.
+Sel pertama notebook memuat langkah yang sama dengan penjelasan lengkap, dan angka acuan untuk memeriksa hasilmu ada setelah sel uji robustness. Untuk mengirim perubahan **kode** ke GitHub, kerjakan di laptop dengan alur Git di bagian 8; Colab sebaiknya hanya dipakai untuk menjalankan dan mencoba.

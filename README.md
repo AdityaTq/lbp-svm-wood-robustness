@@ -289,6 +289,10 @@ pytest -q
 python cek_dataset.py
 ```
 
+### Google Colab
+
+Cara termudah mencoba tanpa memasang apa pun di laptop: buka `notebooks/01_pipeline_utama.ipynb` di Colab (*File → Open notebook → GitHub*, centang *Include private repos*, pilih repo ini; atau unggah berkas `.ipynb`-nya). Karena repo private, notebook meminta token GitHub yang disimpan di **Secrets** Colab (`GITHUB_TOKEN`) dan dataset dihubungkan lewat shortcut Google Drive; langkah rincinya ada di sel pertama notebook. Setelah itu cukup **Runtime → Run all**.
+
 ## Mereproduksi hasil
 
 > **Penting:** konfigurasi bawaan `config.py` masih LBP global (baseline). Untuk konfigurasi final, **selalu** sertakan `--scales 8,1 16,2 24,3`.
@@ -354,5 +358,5 @@ Hasil tersimpan di `results/<nama>/`.
 ## Catatan
 
 - Folder `Test` hanya untuk evaluasi akhir; tuning parameter memakai data latih (validasi silang).
-- Notebook `01_pipeline_utama.ipynb` memakai konfigurasi bawaan `config.py` dan belum memuat opsi augmentasi; hasil laporan dihasilkan dari skrip di atas.
+- Notebook `notebooks/01_pipeline_utama.ipynb` adalah versi interaktif pipeline yang sama (pilih konfigurasi, augmentasi, dan kondisi demo lewat formulir) dan bisa dijalankan di Google Colab maupun lokal. Hasil resmi di README dihasilkan dari skrip di atas.
 - Jika kelas tidak seimbang, lihat juga hasil per kelas, bukan hanya accuracy.
